@@ -8,6 +8,12 @@ import {
 
 export const EXPERIENCES = [
   {
+    title: "Full Stack Engineer",
+    company: "ClassBoxes Technologies",
+    companyLink: "https://www.classboxes.com/",
+    duration: "Nov 2026 – Present",
+  },
+  {
     title: "Associate MERN Stack Developer",
     company: "Gravity Engineering Services",
     companyLink: "https://www.gravityer.com/",
@@ -62,10 +68,12 @@ export function ExperienceTimeline() {
                     {exp.company}
                     <FaExternalLinkAlt className="text-xs opacity-70" />
                   </a>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-400">
-                    <FaMapMarkerAlt className="text-purple-400/80" />
-                    {exp.location}
-                  </p>
+                  {exp.location && (
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-400">
+                      <FaMapMarkerAlt className="text-purple-400/80" />
+                      {exp.location}
+                    </p>
+                  )}
                 </div>
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#be50f4]/50 bg-[#be50f4]/10 px-3 py-1 text-xs font-semibold text-purple-300 md:text-sm">
                   <FaCalendarAlt />
@@ -74,7 +82,7 @@ export function ExperienceTimeline() {
               </div>
 
               <ul className="space-y-3">
-                {exp.responsibilities.map((resp, idx) => (
+                {exp.responsibilities?.map((resp, idx) => (
                   <li key={idx} className="flex gap-3 text-gray-300">
                     <span className="mt-1 flex-shrink-0 text-purple-400">
                       ▸
