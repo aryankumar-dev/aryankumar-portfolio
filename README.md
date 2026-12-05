@@ -6,19 +6,23 @@ My personal portfolio website, built with React, Vite, Tailwind CSS, and shadcn/
 
 ## Sections
 
-- **Home** — intro, profile photo, and a categorized skills breakdown (Languages, Technical, AI & Tools)
-- **About** — bio, skills, work experience timeline, and tools I use
-- **Projects** — recent work with live demo links and screenshots
+- **Home** — hero, highlights, selected projects, experience, skills, latest articles, and a contact call-to-action
+- **About** — bio, profile card, experience timeline, skills, and tools I use
+- **Projects** — all projects with screenshots, tech stack, and live/source links
 - **Experience** — full work history with company links
+- **Writing** (`/blog`) — articles on Generative AI and JavaScript
 - **Resume** — embedded viewer with a download option
-- **Blog** — writing on web development, Python, and AI
+
+Light and dark mode follow the visitor's system setting, with a toggle in the navbar that remembers their choice.
 
 ## Tech Stack
 
 - **Frontend:** React, React Router, Vite
 - **Styling:** Tailwind CSS, shadcn/ui
 - **Icons:** react-icons
-- **Extras:** tsparticles (background effects), react-parallax-tilt, typewriter-effect
+- **Fonts:** Inter and Instrument Serif
+
+All content (projects, experience, articles, skills, links) lives in `src/data/`, so updating the site usually means editing one data file.
 
 ## Getting Started
 
@@ -27,7 +31,6 @@ npm install
 npm run dev       # start the dev server
 npm run build     # production build
 npm run preview   # preview the production build
-npm run lint       # run eslint
 ```
 
 ## Contact

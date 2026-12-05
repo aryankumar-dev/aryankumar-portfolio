@@ -12,7 +12,8 @@ function ScrollToTop() {
         return;
       }
     }
-    window.scrollTo(0, 0);
+    // Jump straight to the top on page change instead of animating there.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, hash]);
 
   return null;
