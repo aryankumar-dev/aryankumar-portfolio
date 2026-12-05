@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { FiMenu, FiX } from "react-icons/fi";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
+import { SpiderToggle } from "./SpiderTheme";
 import { Button } from "./ui/button";
 
 const NAV_LINKS = [
@@ -67,6 +68,7 @@ function Navbar() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <SpiderToggle />
           <ThemeToggle />
           <Button asChild size="sm" className="hidden md:inline-flex">
             <Link to="/resume">Resume</Link>

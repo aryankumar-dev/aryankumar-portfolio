@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Bangers&display=swap"
     />
 
     <!-- Apply the saved (or system) theme before first paint to avoid a flash. -->
@@ -37,13 +37,21 @@
       (function () {
         try {
           var saved = localStorage.getItem("theme");
-          var dark = saved
-            ? saved === "dark"
-            : window.matchMedia("(prefers-color-scheme: dark)").matches;
-          if (dark) document.documentElement.classList.add("dark");
+          var theme =
+            saved === "light" || saved === "dark" || saved === "spider"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          var root = document.documentElement;
+          if (theme !== "light") root.classList.add("dark");
+          if (theme === "spider") root.classList.add("spider");
           document
             .querySelector('meta[name="theme-color"]')
-            .setAttribute("content", dark ? "#09090b" : "#ffffff");
+            .setAttribute(
+              "content",
+              { light: "#ffffff", dark: "#09090b", spider: "#0a1024" }[theme]
+            );
         } catch (e) {}
       })();
     </script>

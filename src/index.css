@@ -42,6 +42,34 @@
     --ring: 252 95% 76%;
   }
 
+  /* Spider theme: sits on top of .dark (both classes are set). */
+  html.spider {
+    --background: 227 57% 9%;
+    --foreground: 0 0% 98%;
+    --card: 226 52% 12%;
+    --card-foreground: 0 0% 98%;
+    --primary: 356 82% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 50% 19%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 222 50% 19%;
+    --muted-foreground: 220 30% 74%;
+    --accent: 222 55% 18%;
+    --accent-foreground: 0 0% 98%;
+    --brand: 356 90% 60%;
+    --border: 222 45% 21%;
+    --input: 222 45% 21%;
+    --ring: 356 90% 60%;
+  }
+
+  /* Comic-book lettering for the big headings. */
+  html.spider h1,
+  html.spider h2 {
+    font-family: "Bangers", "Inter", sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.035em;
+  }
+
   * {
     @apply border-border;
   }
@@ -250,5 +278,149 @@ html.matchstick-cursor * {
   .matchstick-glow,
   .matchstick.is-visible .matchstick-flame-lean {
     animation: none;
+  }
+}
+
+/* Spider theme effects. See SpiderTheme.jsx. */
+html.spider header.sticky::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, hsl(356 85% 52%), hsl(218 90% 55%), hsl(356 85% 52%));
+}
+
+html.spider .eyebrow {
+  color: hsl(212 95% 68%);
+}
+
+html.spider {
+  scrollbar-color: hsl(356 82% 52%) hsl(227 57% 9%);
+}
+
+html.spider ::-webkit-scrollbar {
+  width: 10px;
+}
+
+html.spider ::-webkit-scrollbar-track {
+  background: hsl(227 57% 9%);
+}
+
+html.spider ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: linear-gradient(hsl(356 82% 52%), hsl(218 90% 50%));
+}
+
+.spider-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* Faint comic halftone dots in hero blue. */
+  background-image:
+    radial-gradient(hsl(215 90% 55% / 0.12) 1px, transparent 1.4px),
+    radial-gradient(ellipse 60% 45% at 0% 0%, hsl(356 85% 50% / 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, hsl(218 90% 50% / 0.25), transparent 70%);
+  background-size: 14px 14px, 100% 100%, 100% 100%;
+  animation: spider-fade-in 0.6s ease both;
+}
+
+.spider-web {
+  position: absolute;
+  color: hsl(0 0% 100% / 0.14);
+}
+
+.spider-web-tl {
+  top: 0;
+  left: 0;
+}
+
+.spider-web-br {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+
+.spider-dangle {
+  position: fixed;
+  top: 0;
+  right: 7%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: spider-sway 4s ease-in-out infinite;
+}
+
+.spider-dangle-thread {
+  width: 1px;
+  height: var(--thread, 70px);
+  background: linear-gradient(to bottom, hsl(0 0% 100% / 0), hsl(0 0% 100% / 0.55));
+  transition: height 0.5s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.spider-dangle-body {
+  width: 30px;
+  height: 30px;
+  margin-top: -6px;
+  color: hsl(356 82% 52%);
+  filter: drop-shadow(0 2px 6px hsl(356 90% 50% / 0.5));
+}
+
+.spider-splat {
+  position: fixed;
+  z-index: 10001;
+  margin: -50px 0 0 -50px;
+  pointer-events: none;
+  color: hsl(0 0% 100% / 0.85);
+  animation: spider-splat 1.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes spider-splat {
+  0% { opacity: 0; transform: rotate(var(--splat-rotate)) scale(0.2); }
+  15% { opacity: 1; transform: rotate(var(--splat-rotate)) scale(1.05); }
+  25% { transform: rotate(var(--splat-rotate)) scale(1); }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(var(--splat-rotate)) scale(1); }
+}
+
+@keyframes spider-sway {
+  0%, 100% { rotate: -2deg; }
+  50% { rotate: 2deg; }
+}
+
+@keyframes spider-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .spider-web {
+    width: 200px;
+    height: 200px;
+  }
+
+  .spider-dangle {
+    right: 4%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spider-dangle,
+  .spider-backdrop {
+    animation: none;
+  }
+
+  .spider-dangle-thread {
+    transition: none;
+  }
+
+  .spider-splat {
+    animation: spider-fade-in 0.2s ease reverse both;
+    animation-delay: 0.6s;
   }
 }

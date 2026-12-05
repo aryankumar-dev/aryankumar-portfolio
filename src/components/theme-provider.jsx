@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 const STORAGE_KEY = "theme";
+const THEMES = ["light", "dark", "spider"];
+const THEME_COLORS = { light: "#ffffff", dark: "#09090b", spider: "#0a1024" };
 const ThemeContext = createContext(null);
 
 function readStoredTheme() {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value === "dark" || value === "light" ? value : null;
+    return THEMES.includes(value) ? value : null;
   } catch {
     return null;
   }
@@ -14,41 +16,50 @@ function readStoredTheme() {
 
 // index.html applies the theme before first paint; start from what it chose.
 function initialTheme() {
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+  const { classList } = document.documentElement;
+  if (classList.contains("spider")) return "spider";
+  return classList.contains("dark") ? "dark" : "light";
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(initialTheme);
+  const [theme, setThemeState] = useState(initialTheme);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    const { classList } = document.documentElement;
+    // The spider theme is built on top of dark mode, so it keeps `dark` too.
+    classList.toggle("dark", theme !== "light");
+    classList.toggle("spider", theme === "spider");
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#09090b" : "#ffffff");
+      ?.setAttribute("content", THEME_COLORS[theme]);
   }, [theme]);
 
   // Follow the system setting until the visitor picks a theme themselves.
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = (event) => {
-      if (!readStoredTheme()) setTheme(event.matches ? "dark" : "light");
+      if (!readStoredTheme()) setThemeState(event.matches ? "dark" : "light");
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    const next = theme === "dark" ? "light" : "dark";
+  const setTheme = useCallback((next) => {
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // Storage can be unavailable (private mode); the toggle still works.
+      // Storage can be unavailable (private mode); the switch still works.
     }
-    setTheme(next);
-  }, [theme]);
+    setThemeState(next);
+  }, []);
+
+  // The sun/moon button: from the spider theme it goes back to plain dark.
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === "dark" ? "light" : "dark");
+  }, [theme, setTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

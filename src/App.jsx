@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import MatchstickCursor from "./components/MatchstickCursor";
+import { SpiderEffects } from "./components/SpiderTheme";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Projects from "./pages/Projects";
@@ -15,6 +16,7 @@ function App() {
     <BrowserRouter>
       <ScrollToTop />
       <MatchstickCursor />
+      <SpiderEffects />
       <div className="flex min-h-screen flex-col overflow-x-clip">
         <Navbar />
         <main className="flex-1">
