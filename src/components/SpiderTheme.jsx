@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { FINE_POINTER, INTERACTIVE } from "./MatchstickCursor";
 import { useTheme } from "./theme-provider";
 import { Button } from "./ui/button";
 
@@ -160,9 +162,127 @@ function DanglingSpider() {
   );
 }
 
+/*
+ * The spider-theme mouse pointer: a little red spider that crawls after the
+ * mouse, turns to face where it is going and walks its legs while moving.
+ * Clicks land on the tip of its head.
+ */
+function SpiderCursor() {
+  const rootRef = useRef(null);
+  const bodyRef = useRef(null);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add("spider-cursor");
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pos = { x: -100, y: -100 };
+    let last = { x: -100, y: -100 };
+    let angle = 0;
+    let goal = 0;
+    let stillFrames = 0;
+    let frame = 0;
+
+    const root = () => rootRef.current;
+
+    const onMove = (event) => {
+      pos.x = event.clientX;
+      pos.y = event.clientY;
+      if (!root()?.classList.contains("is-visible")) {
+        last = { ...pos };
+        root()?.classList.add("is-visible");
+      }
+      const hovering = event.target instanceof Element && event.target.closest(INTERACTIVE);
+      root()?.classList.toggle("is-hovering", Boolean(hovering));
+    };
+    const onLeave = () => root()?.classList.remove("is-visible");
+    const onDown = () => root()?.classList.add("is-pressed");
+    const onUp = () => root()?.classList.remove("is-pressed");
+
+    const tick = () => {
+      const dx = pos.x - last.x;
+      const dy = pos.y - last.y;
+      last = { ...pos };
+      const moving = Math.hypot(dx, dy) > 0.6;
+
+      if (moving) {
+        stillFrames = 0;
+        // The drawing points up, so add 90° to the direction of travel.
+        goal = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+      } else {
+        stillFrames++;
+      }
+      // Turn the short way round, a little each frame.
+      const diff = ((goal - angle + 540) % 360) - 180;
+      angle += reduceMotion ? diff : diff * 0.2;
+
+      root()?.classList.toggle("is-moving", !reduceMotion && stillFrames < 6);
+      if (rootRef.current) {
+        rootRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      }
+      if (bodyRef.current) {
+        bodyRef.current.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("mouseup", onUp);
+    html.addEventListener("mouseleave", onLeave);
+    frame = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mouseup", onUp);
+      html.removeEventListener("mouseleave", onLeave);
+      html.classList.remove("spider-cursor");
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="spider-cursor-anchor" aria-hidden="true">
+      <div className="spider-cursor-target" />
+      <div ref={bodyRef} className="spider-cursor-turn">
+        <svg className="spider-cursor-svg" width="26" height="30" viewBox="0 0 26 30">
+          <g stroke="#3d7dff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            {/* Two alternating sets of legs, so it walks like a spider. */}
+            <g className="spider-legs-a">
+              <path d="M11 9 7 5 5 1" />
+              <path d="M15 13h5l4-2" />
+              <path d="M11 16 6 19l-2 4" />
+              <path d="M15 19l3 4 1 5" />
+            </g>
+            <g className="spider-legs-b">
+              <path d="M15 9l4-4 2-4" />
+              <path d="M11 13H6l-4-2" />
+              <path d="M15 16l5 3 2 4" />
+              <path d="M11 19l-3 4-1 5" />
+            </g>
+          </g>
+          <ellipse cx="13" cy="8" rx="3.4" ry="3.6" fill="#e01b2b" stroke="#1a0508" strokeWidth="1" />
+          <ellipse cx="13" cy="17" rx="5" ry="6.4" fill="#e01b2b" stroke="#1a0508" strokeWidth="1" />
+          {/* A small web pattern on the back and two white eyes. */}
+          <path
+            d="M13 11v12M8.6 14.5 17.4 19.5M17.4 14.5 8.6 19.5M10 14.5q3 1.5 6 0M9.5 19q3.5 1.6 7 0"
+            stroke="#1a0508"
+            strokeWidth="0.6"
+            fill="none"
+          />
+          <ellipse cx="11.6" cy="7.2" rx="1" ry="1.3" fill="#fff" />
+          <ellipse cx="14.4" cy="7.2" rx="1" ry="1.3" fill="#fff" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 /* Everything the spider theme adds on top of the colours in index.css. */
 export function SpiderEffects() {
   const { theme } = useTheme();
+  const finePointer = useMediaQuery(FINE_POINTER);
   if (theme !== "spider") return null;
   return (
     <>
@@ -172,6 +292,7 @@ export function SpiderEffects() {
       </div>
       <DanglingSpider />
       <WebSplats />
+      {finePointer && <SpiderCursor />}
     </>
   );
 }

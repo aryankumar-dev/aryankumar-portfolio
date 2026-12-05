@@ -1,21 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useTheme } from "./theme-provider";
 
-const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-const INTERACTIVE =
+export const INTERACTIVE =
   'a, button, [role="button"], input, textarea, select, label, summary';
-
-function useMediaQuery(query) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const onChange = (event) => setMatches(event.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
-}
 
 /*
  * In dark mode, replaces the mouse pointer with a burning matchstick whose

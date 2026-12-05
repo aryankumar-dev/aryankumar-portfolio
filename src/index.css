@@ -380,6 +380,98 @@ html.spider ::-webkit-scrollbar-thumb {
   animation: spider-splat 1.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
+/* Spider cursor (spider theme, mouse only). */
+html.spider-cursor,
+html.spider-cursor * {
+  cursor: none !important;
+}
+
+.spider-cursor-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 10002;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.spider-cursor-anchor.is-visible {
+  opacity: 1;
+}
+
+/* Turns around the tip of the head, which is where clicks land. */
+.spider-cursor-turn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.spider-cursor-svg {
+  position: absolute;
+  left: -13px;
+  top: -4px;
+  transform-origin: 13px 4px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 6px hsl(356 90% 55% / 0.45));
+  transition: scale 0.2s ease;
+}
+
+.spider-cursor-anchor.is-hovering .spider-cursor-svg {
+  scale: 1.25;
+}
+
+.spider-cursor-anchor.is-pressed .spider-cursor-svg {
+  scale: 0.85;
+}
+
+.spider-legs-a,
+.spider-legs-b {
+  transform-origin: 13px 14px;
+}
+
+.spider-cursor-anchor.is-moving .spider-legs-a {
+  animation: spider-walk 0.22s ease-in-out infinite alternate;
+}
+
+.spider-cursor-anchor.is-moving .spider-legs-b {
+  animation: spider-walk 0.22s ease-in-out infinite alternate-reverse;
+}
+
+/* Red target ring that pulses under the spider over links and buttons. */
+.spider-cursor-target {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid hsl(356 90% 60%);
+  border-radius: 50%;
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 0.2s ease, scale 0.2s ease;
+}
+
+.spider-cursor-anchor.is-hovering .spider-cursor-target {
+  opacity: 0.9;
+  scale: 1;
+  animation: spider-target-pulse 1.1s ease-out infinite;
+}
+
+@keyframes spider-walk {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+
+@keyframes spider-target-pulse {
+  0% { box-shadow: 0 0 0 0 hsl(356 90% 60% / 0.55); }
+  100% { box-shadow: 0 0 0 10px hsl(356 90% 60% / 0); }
+}
+
 @keyframes spider-splat {
   0% { opacity: 0; transform: rotate(var(--splat-rotate)) scale(0.2); }
   15% { opacity: 1; transform: rotate(var(--splat-rotate)) scale(1.05); }
@@ -411,7 +503,8 @@ html.spider ::-webkit-scrollbar-thumb {
 
 @media (prefers-reduced-motion: reduce) {
   .spider-dangle,
-  .spider-backdrop {
+  .spider-backdrop,
+  .spider-cursor-anchor.is-hovering .spider-cursor-target {
     animation: none;
   }
 
